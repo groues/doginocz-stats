@@ -1,0 +1,25 @@
+name: collect
+on:
+  schedule:
+    - cron: "17 * * * *"      # every hour
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: collect
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect stats
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+          YT_HANDLE: doginocz
+        run: python3 collect.py
+      - name: Commit
+        run: |
+          git config user.name "stats-bot"
+          git config user.email "stats-bot@users.noreply.github.com"
+          git add data.json
+          git diff --cached --quiet || git commit -m "stats $(date -u +%FT%TZ)"
+          git push
